@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Codex · 工作区启动</title>
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="../lib/splash.css">
+<link rel="stylesheet" href="boot.css">
+<script src="boot.js"></script>
+</head>
+<body>
+<main id="codex-handoff" aria-label="Codex 工作区准备状态">
+  <div class="codex-wordmark"><img src="assets/logo.png" alt="ChatGPT"><span>CODEX</span></div>
+  <div class="codex-handoff-body">
+    <p class="codex-eyebrow">WORKSPACE / READY WHEN YOU ARE</p>
+    <h1>准备好，开始创造。</h1>
+    <p id="codex-client-status" role="status" aria-live="polite">正在准备 Codex 工作区…</p>
+    <div class="codex-loading" aria-hidden="true"><i></i></div>
+  </div>
+  <footer><span>CODEX · LOCAL WORKSPACE</span><span>SESSION / CODEX-01</span></footer>
+</main>
+<div id="dsh-startup-root" class="dsu-root dsu-boot"></div>
+<button id="codex-skip" class="codex-skip" type="button" aria-label="跳过启动动画">跳过 <kbd>Esc</kbd></button>
+<script src="splash-codex.js"></script>
+</body>
+</html>
