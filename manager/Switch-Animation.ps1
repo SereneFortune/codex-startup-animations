@@ -32,7 +32,9 @@ $changed=$false
 $stopped=$false
 $previousWatcher=$false
 $previousConfig=[IO.File]::ReadAllText($configPath)
-$previousRun=Get-ItemPropertyValue -LiteralPath $runKey -Name $runName -ErrorAction SilentlyContinue
+$registryKey=[Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Software\Microsoft\Windows\CurrentVersion\Run',$false)
+if(!$registryKey) { throw 'Cannot open the current user startup registry key.' }
+try { $previousRun=$registryKey.GetValue($runName,$null,[Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames) } finally { $registryKey.Dispose() }
 try {
     try { $gateHeld=$gate.WaitOne(0) } catch [Threading.AbandonedMutexException] { $gateHeld=$true }
     if(!$gateHeld) { throw 'Another animation switch is running. Try again after it finishes.' }
