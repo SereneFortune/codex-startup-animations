@@ -2,7 +2,8 @@
 param(
     [Parameter(Mandatory=$true)][string]$Destination,
     [Parameter(Mandatory=$true)][string]$BadgeRoot,
-    [Parameter(Mandatory=$true)][string]$WebView2Package
+    [Parameter(Mandatory=$true)][string]$WebView2Package,
+    [Parameter(Mandatory=$true)][string]$Dsh86Source
 )
 $ErrorActionPreference = 'Stop'
 if (![Environment]::Is64BitOperatingSystem -or ![Environment]::Is64BitProcess) { throw 'Use 64-bit Windows PowerShell.' }
@@ -17,6 +18,10 @@ foreach ($name in @('agent.cjs','bridge.cjs','manage-windows.ps1','config.json')
 if ([IO.Path]::GetFileName($badge) -ine 'CodexUsageBadge') { throw 'BadgeRoot must be named CodexUsageBadge.' }
 $package = (Resolve-Path -LiteralPath $WebView2Package).Path
 if (!(Test-Path -LiteralPath $package -PathType Leaf)) { throw 'WebView2Package must be the official Microsoft.Web.WebView2 NuGet package.' }
+$upstream86 = (Resolve-Path -LiteralPath $Dsh86Source).Path
+foreach ($required in @('lib\splash.js','lib\splash.css','assets')) {
+    if (!(Test-Path -LiteralPath (Join-Path $upstream86 $required))) { throw "Dsh86Source is missing $required." }
+}
 $app = Get-AppxPackage -Name 'OpenAI.Codex' | Select-Object -First 1
 if (!$app -or !$app.InstallLocation) { throw 'Install the Codex Windows app before installing this collection.' }
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
@@ -29,7 +34,9 @@ foreach ($runtimeRoot in $runtimeRoots) {
     }
 }
 if (!$runtimeFound) { throw 'Install Microsoft Edge WebView2 Runtime before installing this collection.' }
-$watcher = Get-ItemPropertyValue -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'DragonCodexBootWatcher' -ErrorAction SilentlyContinue
+$startupKey = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Software\Microsoft\Windows\CurrentVersion\Run',$false)
+if (!$startupKey) { throw 'Cannot open the current user startup registry key.' }
+try { $watcher = $startupKey.GetValue('DragonCodexBootWatcher',$null) } finally { $startupKey.Dispose() }
 if ($watcher) { throw 'An existing animation watcher is configured. Remove or migrate that installation before installing a second one.' }
 if (@(Get-CimInstance Win32_Process -Filter "Name='DragonCodexBoot.exe'" | Where-Object { $_.CommandLine -match '(?:^|\s)--watch(?:\s|$)' }).Count) { throw 'An existing animation watcher is running. Stop it before installing a second one.' }
 $sizes = @(16,20,24,30,32,36,40,44,48,60,64,72,80,96,256)
@@ -48,27 +55,27 @@ $sdkFiles = @('lib/net462/Microsoft.Web.WebView2.Core.dll','lib/net462/Microsoft
 try {
     foreach ($name in $sdkFiles) { if (!$zip.GetEntry($name)) { throw "The WebView2 SDK package is missing $name." } }
     $repo = $PSScriptRoot
-    foreach ($name in @('dragon-codex-boot','codex-dragon-boot','dsh-boot-suite','dsh-startup-screen')) {
+    foreach ($name in @('dragon-codex-boot','codex-dragon-boot','dsh-boot-suite','dsh-startup-screen','dsh-86-short','dsh-86-long')) {
         if (!(Test-Path -LiteralPath (Join-Path $repo "animations\$name\launcher.json") -PathType Leaf)) { throw "Missing animation source: $name" }
     }
     foreach ($name in @('Switch-Animation.ps1','Install-Manager.ps1','animation-manager.cjs','Activate-Codex.ps1')) {
         if (!(Test-Path -LiteralPath (Join-Path $repo "manager\$name") -PathType Leaf)) { throw "Missing manager source: $name" }
     }
     New-Item -ItemType Directory -Path $destinationPath | Out-Null
-    foreach ($name in @('dragon-codex-boot','codex-dragon-boot','dsh-boot-suite','dsh-startup-screen')) {
+    foreach ($name in @('dragon-codex-boot','codex-dragon-boot','dsh-boot-suite','dsh-startup-screen','dsh-86-short','dsh-86-long')) {
         Copy-Item -LiteralPath (Join-Path $repo "animations\$name") -Destination (Join-Path $destinationPath $name) -Recurse
     }
     Copy-Item -LiteralPath (Join-Path $repo 'manager\Switch-Animation.ps1') -Destination $destinationPath
     Copy-Item -LiteralPath (Join-Path $repo 'manager\Activate-Codex.ps1') -Destination $destinationPath
     $activation = Join-Path $destinationPath 'Activate-Codex.ps1'
     [IO.File]::WriteAllText((Join-Path $destinationPath 'activation-config.json'), (@{badgeRoot=$badge} | ConvertTo-Json), [Text.UTF8Encoding]::new($false))
-    foreach ($name in @('dragon-codex-boot','codex-dragon-boot','dsh-boot-suite','dsh-startup-screen')) {
+    foreach ($name in @('dragon-codex-boot','codex-dragon-boot','dsh-boot-suite','dsh-startup-screen','dsh-86-short','dsh-86-long')) {
         $configPath = Join-Path $destinationPath "$name\launcher.json"
         $config = Get-Content -LiteralPath $configPath -Raw -Encoding UTF8 | ConvertFrom-Json
         $config.ClientLauncherScript = $activation
         [IO.File]::WriteAllText($configPath, ($config | ConvertTo-Json -Depth 12), [Text.UTF8Encoding]::new($false))
     }
-    foreach ($name in @('dsh-boot-suite','dsh-startup-screen')) {
+    foreach ($name in @('dsh-boot-suite','dsh-startup-screen','dsh-86-short','dsh-86-long')) {
         $hostRoot = Join-Path $destinationPath "$name\codex"
         $iconRoot = Join-Path $hostRoot 'assets'
         New-Item -ItemType Directory -Path $iconRoot -Force | Out-Null
@@ -89,6 +96,13 @@ try {
         foreach ($nameInPackage in $sdkFiles) {
             $entry = $zip.GetEntry($nameInPackage)
             [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, (Join-Path $hostRoot ([IO.Path]::GetFileName($nameInPackage))))
+        }
+        if ($name -in @('dsh-86-short','dsh-86-long')) {
+            $variantRoot = Join-Path $destinationPath $name
+            New-Item -ItemType Directory -Path (Join-Path $variantRoot 'lib') -Force | Out-Null
+            Copy-Item -LiteralPath (Join-Path $upstream86 'lib\splash.css') -Destination (Join-Path $variantRoot 'lib\splash.css')
+            Copy-Item -LiteralPath (Join-Path $upstream86 'lib\splash.js') -Destination (Join-Path $hostRoot 'splash-codex.js')
+            Copy-Item -LiteralPath (Join-Path $upstream86 'assets') -Destination (Join-Path $variantRoot 'assets') -Recurse
         }
         & (Join-Path $hostRoot 'Build-Codex.ps1')
     }

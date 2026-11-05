@@ -10,8 +10,9 @@
 | 龙动画 4K | [codex-dragon-boot](https://github.com/Yukiookami/codex-dragon-boot) | 启动器源码；视频需自行提供 |
 | Codex 光影动画 | [dsh-boot-suite](https://github.com/LeeRolling/dsh-boot-suite) | Codex 适配源码，使用合成音效与语音 |
 | Codex Canvas 光场 | [dsh-startup-screen](https://github.com/QIFANAI/dsh-startup-screen) | Codex 适配源码与 Canvas 光场效果 |
+| 86 启动 · 短版 / 长版 | [dsh-86-startup](https://github.com/JonathanChang-alt/dsh-86-startup) | 适配代码；安装时从上游源码读取动画、图像与语音 |
 
-动画管理器基于 [Codex Usage Badge](https://github.com/jaykinhoo9/codex-usage-badge) 的 Windows 安装版运行：点击用量徽章上方的播放图标，可以启用或预览动画。前两种的预览播放原始视频，后两种使用独立动画预览，预览不启动 Codex。
+动画管理器基于 [Codex Usage Badge](https://github.com/jaykinhoo9/codex-usage-badge) 的 Windows 安装版运行：点击用量徽章上方的播放图标，可以启用或预览动画。前两种的预览播放原始视频，其余动画使用独立预览，预览不启动 Codex。
 
 ## 安装条件
 
@@ -25,12 +26,14 @@
 在 64 位 PowerShell 中执行，下列路径需要替换为你自己的路径。目标目录必须不存在，其父目录必须已经存在。
 
 ```powershell
+git clone https://github.com/JonathanChang-alt/dsh-86-startup.git
 git clone https://github.com/yww0807/codex-startup-animations.git
 cd codex-startup-animations
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1 `
   -Destination 'D:\Apps\codex-startup-animations' `
   -BadgeRoot 'C:\path\to\CodexUsageBadge' `
-  -WebView2Package 'C:\path\to\Microsoft.Web.WebView2.1.0.4314.35.nupkg'
+  -WebView2Package 'C:\path\to\Microsoft.Web.WebView2.1.0.4314.35.nupkg' `
+  -Dsh86Source '..\dsh-86-startup'
 ```
 
 安装器构建启动器，从本机 Codex 安装包提取透明图标，配置用量徽章管理入口，启用 Canvas 动画，并设置当前用户的动画监听器登录启动项。已有动画监听器时，安装器会拒绝覆盖；先自行停用或迁移已有安装。安装器修改指定徽章目录中的 `agent.cjs`，其失败回滚和版本检查见 `manager/Install-Manager.ps1`。
@@ -57,7 +60,7 @@ dragon-codex-boot/media/startup.mp4
 codex-dragon-boot/media/startup.mp4
 ```
 
-素材就位后即可在菜单中切换或预览。Web 动画使用合成音效；其音轨与部分本机原版可能不同。Canvas 版本中不可从 Codex 获取的 DeepSeek 宿主自检字段显示为“—”。
+素材就位后即可在菜单中切换或预览。86 动画的角色图像、标识和配音具有独立权利限制；安装器从用户自行克隆的上游项目复制资源，仅供符合上游说明的个人使用。Web 动画使用合成音效；其音轨与部分本机原版可能不同。Canvas 版本中不可从 Codex 获取的 DeepSeek 宿主自检字段显示为“—”。
 
 ## 命令行切换
 
@@ -65,7 +68,7 @@ codex-dragon-boot/media/startup.mp4
 
 ```powershell
 .\Switch-Animation.ps1 -Variant dsh-startup-screen
-# 其他可选值：dsh-boot-suite、dragon-codex-boot、codex-dragon-boot
+# 其他可选值：dsh-boot-suite、dragon-codex-boot、codex-dragon-boot、dsh-86-short、dsh-86-long
 ```
 
 切换时会检查所选文件，并使用互斥锁和失败回滚；动画播放中需要等待结束。用量徽章自动更新可能覆盖菜单接入，可重新运行 `manager/Install-Manager.ps1` 并重启徽章后台。

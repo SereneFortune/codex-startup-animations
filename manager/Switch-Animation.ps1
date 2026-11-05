@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([Parameter(Mandatory=$true)][ValidateSet('dragon-codex-boot','codex-dragon-boot','dsh-boot-suite','dsh-startup-screen')][string]$Variant)
+param([Parameter(Mandatory=$true)][ValidateSet('dragon-codex-boot','codex-dragon-boot','dsh-boot-suite','dsh-startup-screen','dsh-86-short','dsh-86-long')][string]$Variant)
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath($PSScriptRoot)
 $variantRoot=Join-Path $root $Variant
