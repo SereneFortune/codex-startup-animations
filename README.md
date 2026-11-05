@@ -27,7 +27,7 @@
 
 ```powershell
 git clone https://github.com/JonathanChang-alt/dsh-86-startup.git
-git clone https://github.com/yww0807/codex-startup-animations.git
+git clone https://github.com/SereneFortune/codex-startup-animations.git
 cd codex-startup-animations
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install.ps1 `
   -Destination 'D:\Apps\codex-startup-animations' `
