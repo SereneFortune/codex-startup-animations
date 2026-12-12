@@ -1,6 +1,6 @@
 # Codex 启动动画与管理器
 
-在 Windows 上为 Codex 桌面版添加启动动画，并在 Codex 用量徽章上方提供切换和预览入口。本项目是社区适配，与 OpenAI 及各上游项目无官方隶属关系。
+在 Windows 上为 Codex 桌面版添加启动动画，并在 Codex 用量徽章旁提供切换和预览入口。本项目是社区适配，与 OpenAI 及各上游项目无官方隶属关系。
 
 ## 动画
 
@@ -12,7 +12,7 @@
 | Codex Canvas 光场 | [dsh-startup-screen](https://github.com/QIFANAI/dsh-startup-screen) | Codex 适配源码与 Canvas 光场效果 |
 | 86 启动 · 短版 / 长版 | [dsh-86-startup](https://github.com/JonathanChang-alt/dsh-86-startup) | 适配代码；安装时从上游源码读取动画、图像与语音 |
 
-动画管理器基于 [Codex Usage Badge](https://github.com/jaykinhoo9/codex-usage-badge) 的 Windows 安装版运行：点击用量徽章上方的播放图标，可以启用或预览动画。前两种的预览播放原始视频，其余动画使用独立预览，预览不启动 Codex。
+动画管理器基于 [Codex Usage Badge](https://github.com/jaykinhoo9/codex-usage-badge) 的 Windows 安装版运行：在新版 Codex 中，徽章和动画按钮显示在侧栏底部的账号右侧。点击播放图标可以启用或预览动画。前两种的预览播放原始视频，其余动画使用独立预览，预览不启动 Codex。
 
 ## 安装条件
 
@@ -71,7 +71,7 @@ codex-dragon-boot/media/startup.mp4
 # 其他可选值：dsh-boot-suite、dragon-codex-boot、codex-dragon-boot、dsh-86-short、dsh-86-long
 ```
 
-切换时会检查所选文件，并使用互斥锁和失败回滚；动画播放中需要等待结束。用量徽章自动更新可能覆盖菜单接入，可重新运行 `manager/Install-Manager.ps1` 并重启徽章后台。
+切换时会检查所选文件，并使用互斥锁和失败回滚；动画播放中需要等待结束。用量徽章自动更新可能覆盖底栏适配和菜单接入，可重新运行 `manager/Install-Manager.ps1` 并重启徽章后台。
 
 ## 许可与素材
 
